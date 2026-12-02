@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>全球官网 GEO 诊断 · Site Atlas</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #172033; --muted: #576477; --line: #dce2e9; --canvas: #f5f7fa;
+  --paper: #fff; --accent: #4338bd; --accent-deep: #32278e; --accent-soft: #eeedff;
+  --display: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  --sans: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  --mono: Consolas, "SFMono-Regular", monospace;
+  font: 16px/1.55 var(--sans); color: var(--ink); background: var(--canvas);
+}
+* {box-sizing:border-box}
+body {margin:0}
+button, input {font:inherit}
+a {color:inherit}
+button, summary, label.choice, a {touch-action:manipulation}
+button, summary {cursor:pointer}
+button:disabled {cursor:default; opacity:.55}
+:focus-visible {outline:3px solid #5a53d8; outline-offset:3px}
+[hidden] {display:none!important}
+svg {display:block}
+.icon {width:20px; height:20px; flex:0 0 auto; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round}
+.sprite {position:absolute; width:0; height:0; overflow:hidden}
+.wrap {width:min(1176px, calc(100% - 96px)); margin-inline:auto}
+.skip {position:absolute; top:4px; left:8px; padding:10px; background:white; z-index:10; transform:translateY(-155%)}
+.skip:focus {transform:none}
+.topbar {background:var(--paper); border-bottom:1px solid var(--line)}
+.top-inner,.wordmark,.top-actions,.topnav {display:flex; align-items:center}
+.top-inner {min-height:72px; justify-content:space-between; gap:24px}
+.wordmark {gap:11px; text-decoration:none; color:#151c31; font:700 24px/1 var(--display); letter-spacing:-1.35px}
+.brand-mark {width:35px; height:35px; color:white; border-radius:10px; background:var(--accent); display:grid; place-items:center}
+.brand-mark svg {width:25px; height:25px}
+.top-actions {gap:25px}
+.topnav {gap:24px}
+.topnav a, .quiet {display:inline-flex; align-items:center; justify-content:center; min-height:44px; font-size:14px; font-weight:600; color:var(--muted); text-decoration:none}
+.topnav a:hover,.quiet:hover {color:var(--accent)}
+.quiet {gap:7px; padding:0 0 0 20px; border:0; background:none; position:relative}
+.quiet:before {content:""; height:17px; border-left:1px solid var(--line); position:absolute; left:0}
+.quiet .icon {width:17px; height:17px}
+main {padding:32px 0 52px}
+.hero {position:relative; isolation:isolate; display:flex; align-items:center; min-height:215px; overflow:hidden; border-radius:18px; background:#161c37; color:white; padding:34px 40px}
+.hero-copy {position:relative; z-index:2; max-width:65%}
+.overline {margin:0; font:600 11px/1.3 var(--mono); letter-spacing:2px; color:#c6c2ff; display:flex; align-items:center; gap:9px}
+.overline:before {content:""; width:23px; height:2px; background:#b8b0ff}
+h1,h2,h3,p {margin:0}
+h1 {font:720 clamp(36px,4.4vw,62px)/1.16 var(--display); margin:12px 0; letter-spacing:-.055em}
+h1 span {color:#c0b9ff; letter-spacing:-.045em}
+.hero-copy>p:last-child {max-width:38em; color:#d5d9e6; line-height:1.7; font-size:15px}
+.globe {position:absolute; right:0; top:0; height:100%; width:40%; z-index:1; display:block; pointer-events:none}
+.workspace {display:grid; grid-template-columns:minmax(0,1.5fr) minmax(295px,1fr); gap:24px; align-items:start; margin-top:24px}
+.panel {min-width:0; background:var(--paper); border:1px solid var(--line); border-radius:15px; padding:26px 28px; box-shadow:0 3px 11px #1c264603; scroll-margin-top:16px}
+.panel-head {display:flex; align-items:center; gap:12px; margin-bottom:24px}
+.heading-icon {width:38px; height:38px; border-radius:10px; display:grid; place-items:center; background:var(--accent-soft); color:var(--accent)}
+h2 {font:700 21px/1.35 var(--display); letter-spacing:-.04em}
+fieldset {margin:0; padding:0; min-width:0; border:0}
+.row-fields {display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:14px}
+.field {display:block; min-width:0}
+.field-title {display:flex; align-items:baseline; gap:7px; font-weight:650; font-size:14px; margin-bottom:8px; color:#273147}
+.optional {font-size:12px; font-weight:400; color:var(--muted)}
+.input-wrap {display:flex; align-items:center; position:relative}
+.input-wrap>.icon {position:absolute; left:13px; width:17px; height:17px; color:#657185; pointer-events:none}
+.text-input {display:block; width:100%; min-height:46px; border:1px solid #a5afbd; border-radius:7px; color:var(--ink); background:var(--paper); padding:9px 12px; font-size:15px}
+.text-input::placeholder {color:#687589; opacity:1}
+.input-wrap .text-input {padding-left:38px}
+.text-input:focus {outline:2px solid var(--accent); outline-offset:1px}
+.text-input:disabled {background:#f7f8fb}
+#url {font-family:var(--sans)}
+.disclosures {margin-top:23px; border-top:1px solid var(--line)}
+details {border-bottom:1px solid var(--line)}
+summary {display:flex; align-items:center; gap:11px; min-height:54px; padding:10px 0; list-style:none; color:#2c394e; font-size:14px; font-weight:650}
+summary::-webkit-details-marker {display:none}
+summary>.icon:first-child {color:#617089; width:18px; height:18px}
+.summary-note {margin-left:auto; font-size:12px; font-weight:400; color:var(--muted); text-align:right}
+.chevron {color:#687589; width:16px; height:16px; margin-left:0; transition:transform .15s}
+details[open] .chevron {transform:rotate(180deg)}
+.details-body {padding:2px 0 17px 29px}
+.choice {display:flex; align-items:center; min-height:43px; gap:9px; cursor:pointer; font-size:14px; color:#283549}
+.choice input {width:17px; height:17px; accent-color:var(--accent); margin:0; flex:0 0 auto}
+.hint {color:var(--muted); font-size:13px; line-height:1.6}
+.api-hint {margin:0 0 11px 26px}
+.csv-hint {margin:7px 0 4px; overflow-wrap:anywhere}
+#cancel {margin-top:12px}
+.hint code {font:12px var(--mono); overflow-wrap:anywhere}
+.file-input {display:block; width:100%; color:var(--muted); padding:0; border:0; background:transparent; font-size:13px}
+.file-input::file-selector-button {padding:7px 10px; min-height:36px; border:1px solid #aab4c2; border-radius:6px; margin-right:10px; background:#fff; color:var(--ink); cursor:pointer; font:inherit}
+.actions {display:flex; gap:12px; align-items:center; margin-top:22px; flex-wrap:wrap}
+.primary,.secondary {display:inline-flex; align-items:center; justify-content:center; gap:10px; font-size:15px; font-weight:650; border-radius:7px; min-height:45px; padding:9px 18px; border:1px solid transparent}
+.primary {background:var(--accent); color:#fff; box-shadow:0 2px 4px #3026881c}
+.primary:hover:enabled {background:var(--accent-deep)}
+.primary .icon {width:18px; height:18px}
+.secondary {background:#fff; border-color:#a5afbd; color:#39475b}
+.secondary:hover:enabled {background:#f1f3f7}
+.problem {color:#983326; font-size:14px; margin-top:15px; overflow-wrap:anywhere}
+.results-head {margin-bottom:18px}
+.results-head .heading-icon {background:#edf1f6; color:#455572}
+.state {display:flex; align-items:flex-start; gap:11px; background:#f3f5f9; border:1px solid #e4e8ef; color:#42516a; border-radius:8px; padding:12px 13px}
+.state[data-phase="done"] {background:#ecf6ef; color:#205b3a; border-color:#d6e9dc}
+.state[data-phase="error"], .state[data-phase="offline"] {background:#fff3ed; color:#983326; border-color:#f1dcd0}
+.state[data-phase="running"] {background:var(--accent-soft); color:var(--accent-deep); border-color:#dcd9fa}
+.state-icon {width:17px; height:17px; margin-top:3px; flex:0 0 auto}
+.state[data-phase="running"] .state-icon {display:none}
+#phase {font-weight:650; font-size:14px; line-height:1.6; overflow-wrap:anywhere}
+#detail {color:var(--muted); font-size:13px; line-height:1.55; overflow-wrap:anywhere; margin-top:3px}
+#detail:empty {display:none}
+#busy {width:16px; height:16px; flex:0 0 auto; margin:3px 1px 0 0; border:2px solid #c5c1ef; border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite}
+@keyframes spin {to{transform:rotate(360deg)}}
+.output-heading {display:flex; align-items:center; gap:12px; color:var(--muted); font-size:13px; font-weight:600; margin:22px 0 3px}
+.output-heading:after {content:""; flex:1; height:1px; background:var(--line)}
+.output-row {display:flex; align-items:center; gap:12px; min-height:56px; padding:9px 0; text-decoration:none}
+.output-row+.output-row {border-top:1px solid #edf0f4}
+.file-symbol {display:grid; place-items:center; min-width:33px; height:33px; border:1px solid #d7dcec; color:#58628a; background:#f2f4fb; border-radius:7px}
+.file-symbol .icon {width:17px; height:17px}
+.file-symbol.sheet {background:#edf6f2; color:#3b6d58; border-color:#d7e8dd}
+.file-label {font-weight:600; font-size:14px}
+.extension {margin-left:auto; color:#607085; font:12px var(--mono); letter-spacing:.035em}
+.download .download-icon {width:17px; height:17px; color:var(--accent)}
+a.download:hover .file-label {text-decoration:underline; color:var(--accent)}
+#retry {margin-top:12px}
+.workspace.closed {grid-template-columns:minmax(0,1fr)}
+.workspace.closed .panel {max-width:670px; width:100%}
+@media (max-width:900px) {
+ .wrap {width:calc(100% - 48px)}
+ .hero {padding-inline:28px; min-height:200px}
+ .workspace {gap:16px; grid-template-columns:minmax(0,1.4fr) minmax(250px,1fr)}
+ .panel {padding:22px}
+ .row-fields {grid-template-columns:1fr}
+}
+@media (max-width:700px) {
+ .wrap {width:calc(100% - 32px)}
+ .top-inner {min-height:60px}
+ main {padding:20px 0 32px}
+ .topnav {display:none}
+ .quiet:before {display:none}
+ .quiet {padding-left:0}
+ .workspace {grid-template-columns:minmax(0,1fr); margin-top:16px}
+ .hero {min-height:180px; padding:23px}
+ .hero-copy {max-width:73%}
+ .globe {right:-8%; width:43%; opacity:.77}
+ .overline {font-size:10px; letter-spacing:1.5px}
+ h1 {font-size:clamp(30px,6.2vw,40px)}
+ .hero-copy>p:last-child {font-size:14px}
+ .panel {padding:20px}
+ .row-fields {grid-template-columns:1fr 1fr}
+ .actions .primary {flex:1}
+}
+@media (max-width:480px) {
+ .hero {min-height:183px; align-items:flex-start; padding:21px 17px}
+ .hero-copy {max-width:100%}
+ .hero-copy>p:last-child {max-width:78%}
+ .globe {width:48%; right:-17%; top:11%; opacity:.36}
+ .row-fields {grid-template-columns:1fr}
+ .details-body {padding-left:0}
+ .text-input {font-size:16px}
+ .panel {padding:18px}
+ .summary-note {max-width:45%}
+}
+@media (prefers-reduced-motion:reduce) {
+ *, *:before, *:after {animation:none!important; transition:none!important}
+}
+</style>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="i-audit" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16M8 7h.1M11 7h.1M8 15l2-2 2 2 4-4"/></symbol>
+<symbol id="i-report" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h6"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></symbol>
+<symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H5v16h5M10 12h11m-4-4 4 4-4 4"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.8" ry="8.5"/><path d="M3.5 12h17"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 8h5m5 0h6M4 16h9m5 0h2"/><circle cx="11.5" cy="8" r="2.5"/><circle cx="15.5" cy="16" r="2.5"/></symbol>
+<symbol id="i-quote" viewBox="0 0 24 24"><path d="M4 5h16v12H9l-4 3v-3H4zM8 10h2m3 0h3"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.2"/></symbol></svg>
+<a class="skip" href="#form">跳至诊断表单</a>
+<header class="topbar"><div class="wrap top-inner">
+<a class="wordmark" href="#main" aria-label="Site Atlas 诊断工作台首页"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path d="m4 21 7-15h4l-7 15z" fill="#fff"/><path d="m12 21 6-13 6 13h-4l-2-5-2 5z" fill="#d8d5ff"/></svg></span>Site Atlas</a>
+<div class="top-actions"><nav class="topnav" aria-label="工作台导航"><a href="#form">新建诊断</a><a href="#results">诊断结果</a></nav><button class="quiet" type="button" id="quit"><svg class="icon " aria-hidden="true"><use href="#i-exit"></use></svg>退出工作台</button></div>
+</div></header>
+<main class="wrap" id="main">
+<section class="hero" aria-labelledby="page-title"><div class="hero-copy"><p class="overline" lang="en">GLOBAL SITE AUDIT</p><h1 id="page-title">全球官网 <span>GEO</span> 诊断</h1><p>沿站点地图和站内链接逐页核查，评估官网能否被 AI 搜索访问和引用。</p></div><svg class="globe" aria-hidden="true" viewBox="0 0 420 225" preserveAspectRatio="xMidYMid slice" focusable="false">
+<defs><radialGradient id="surface" cx=".3" cy=".25" r=".9"><stop stop-color="#3e446e"/><stop offset="1" stop-color="#1b2548"/></radialGradient><clipPath id="sphere"><circle cx="259" cy="112" r="106"/></clipPath><pattern id="graticule" x="0" y="0" width="21" height="21" patternUnits="userSpaceOnUse"><path d="M0 21V0h21" fill="none" stroke="#5d6783" stroke-width=".45"/></pattern></defs>
+<rect x="75" width="345" height="225" fill="url(#graticule)" opacity=".36"/>
+<ellipse cx="256" cy="114" rx="160" ry="64" transform="rotate(-22 256 114)" fill="none" stroke="#8c90bd" stroke-dasharray="2 6" opacity=".5"/>
+<circle cx="259" cy="112" r="106" fill="url(#surface)" stroke="#8e97c6" stroke-opacity=".65"/>
+<g clip-path="url(#sphere)"><path d="M313.6 21.2L309.5 18.9L305.2 16.9L300.8 15.1L296.2 13.6L291.6 12.4L286.9 11.4L282.0 10.7L277.2 10.3L272.3 10.2L267.3 10.3L262.3 10.7M281.8 8.6L278.5 8.2L275.1 8.0L271.7 8.2L268.3 8.6L264.8 9.4L261.3 10.4M266.5 6.3L265.2 6.5L263.9 7.0L262.6 7.7L261.2 8.8L259.9 10.1M253.1 6.2L254.1 6.4L255.1 6.9L256.2 7.7L257.2 8.8L258.3 10.1M237.7 8.2L240.8 7.8L243.9 7.8L247.1 8.0L250.3 8.5L253.6 9.3L256.8 10.3M209.9 18.1L214.1 16.1L218.4 14.4L222.8 13.0L227.3 11.8L231.9 11.0L236.6 10.3L241.3 10.0L246.1 10.0L250.9 10.2L255.8 10.7M156.0 87.1L157.4 82.0L159.0 77.0L161.0 72.1L163.2 67.3L165.6 62.7L168.4 58.1L171.3 53.7L174.6 49.5L178.0 45.4L181.7 41.6L185.5 37.9L189.6 34.4L193.9 31.2L198.3 28.1L203.0 25.3L207.7 22.7L212.6 20.4L217.7 18.3L222.8 16.5L228.1 14.9L233.4 13.6L238.8 12.6L244.3 11.9L249.8 11.4L255.3 11.2M191.5 193.7L187.8 190.5L184.3 187.0L181.0 183.3L177.9 179.4L175.1 175.4L172.4 171.1L170.1 166.7L167.9 162.2L166.0 157.5L164.4 152.7L163.0 147.8L161.9 142.8L161.0 137.7L160.4 132.5L160.1 127.2L160.1 122.0L160.3 116.7L160.8 111.4L161.5 106.1L162.6 100.8L163.9 95.5L165.4 90.3L167.2 85.1L169.3 80.0L171.6 75.0L174.2 70.1L177.0 65.4L180.0 60.7L183.2 56.2L186.6 51.8L190.3 47.6L194.1 43.6L198.1 39.8L202.2 36.2L206.6 32.7L211.0 29.5L215.6 26.5L220.3 23.8L225.2 21.3L230.1 19.0L235.1 17.0L240.1 15.3L245.2 13.8L250.4 12.6L255.5 11.7M227.9 213.3L224.4 212.1L221.1 210.5L217.8 208.8L214.7 206.7L211.7 204.4L208.8 201.8L206.0 199.0L203.4 195.9L201.0 192.6L198.7 189.1L196.6 185.4L194.6 181.5L192.8 177.4L191.2 173.1L189.8 168.6L188.6 164.0L187.6 159.3L186.7 154.4L186.1 149.4L185.6 144.3L185.4 139.1L185.4 133.8L185.5 128.5L185.9 123.1L186.5 117.7L187.3 112.3L188.2 106.9L189.4 101.5L190.7 96.1L192.3 90.7L194.0 85.5L195.9 80.3L198.0 75.2L200.2 70.1L202.6 65.2L205.1 60.5L207.8 55.8L210.7 51.4L213.7 47.1L216.8 42.9L220.0 39.0L223.3 35.3L226.7 31.7L230.2 28.4L233.8 25.3L237.5 22.5L241.2 19.9L245.0 17.5L248.8 15.4L252.6 13.6L256.4 12.1M247.8 217.4L246.1 217.1L244.4 216.5L242.8 215.6L241.2 214.4L239.7 212.9L238.2 211.2L236.8 209.1L235.5 206.9L234.2 204.3L233.0 201.5L231.8 198.5L230.7 195.2L229.7 191.7L228.8 188.0L228.0 184.0L227.2 179.9L226.6 175.6L226.0 171.1L225.5 166.4L225.1 161.6L224.8 156.7L224.6 151.6L224.5 146.5L224.5 141.2L224.6 135.9L224.7 130.5L225.0 125.0L225.4 119.5L225.8 114.0L226.4 108.5L227.0 103.0L227.7 97.5L228.5 92.0L229.4 86.6L230.4 81.3L231.4 76.1L232.6 70.9L233.8 65.9L235.0 61.0L236.4 56.2L237.8 51.6L239.2 47.2L240.7 42.9L242.3 38.8L243.9 35.0L245.5 31.3L247.2 27.9L248.9 24.6L250.7 21.7L252.4 18.9L254.2 16.5L256.0 14.3L257.8 12.3M262.6 217.9L263.2 217.7L263.7 217.1L264.2 216.3L264.7 215.2L265.2 213.8L265.7 212.1L266.1 210.2L266.6 207.9L267.0 205.5L267.4 202.7L267.7 199.7L268.1 196.5L268.4 193.0L268.7 189.4L269.0 185.5L269.2 181.4L269.4 177.1L269.6 172.6L269.8 168.0L269.9 163.2L270.0 158.3L270.0 153.2L270.1 148.1L270.1 142.8L270.1 137.5L270.0 132.0L269.9 126.6L269.8 121.1L269.7 115.5L269.5 110.0L269.3 104.4L269.0 98.9L268.8 93.4L268.5 88.0L268.2 82.6L267.8 77.3L267.5 72.2L267.1 67.1L266.7 62.1L266.3 57.3L265.8 52.6L265.4 48.1L264.9 43.8L264.4 39.6L263.9 35.7L263.3 31.9L262.8 28.4L262.2 25.1L261.7 22.1L261.1 19.3L260.5 16.7L260.0 14.4L259.4 12.4M279.5 216.0L282.1 215.2L284.6 214.2L287.1 212.9L289.5 211.3L291.9 209.4L294.1 207.3L296.2 204.9L298.3 202.2L300.2 199.3L302.0 196.2L303.7 192.8L305.3 189.2L306.7 185.4L308.1 181.4L309.3 177.2L310.3 172.9L311.2 168.3L312.0 163.6L312.6 158.8L313.1 153.8L313.4 148.8L313.6 143.6L313.6 138.3L313.5 133.0L313.2 127.6L312.8 122.1L312.2 116.7L311.5 111.2L310.6 105.7L309.6 100.3L308.5 94.8L307.2 89.5L305.8 84.1L304.3 78.9L302.6 73.8L300.8 68.7L298.9 63.8L296.9 59.0L294.8 54.3L292.6 49.8L290.3 45.5L287.9 41.4L285.5 37.4L282.9 33.7L280.3 30.2L277.7 26.9L275.0 23.8L272.2 21.0L269.4 18.4L266.6 16.1L263.8 14.0L260.9 12.2M304.3 207.8L308.1 205.8L311.9 203.5L315.5 201.0L318.9 198.2L322.2 195.2L325.3 192.0L328.2 188.5L331.0 184.8L333.5 181.0L335.9 176.9L338.0 172.7L339.9 168.3L341.6 163.7L343.0 159.0L344.3 154.2L345.3 149.2L346.0 144.2L346.5 139.0L346.8 133.8L346.9 128.6L346.7 123.2L346.2 117.9L345.5 112.5L344.6 107.2L343.5 101.8L342.1 96.5L340.5 91.2L338.6 86.0L336.6 80.8L334.3 75.8L331.9 70.8L329.2 66.0L326.3 61.2L323.3 56.6L320.0 52.2L316.7 47.9L313.1 43.8L309.4 39.9L305.6 36.2L301.6 32.7L297.5 29.4L293.3 26.4L289.1 23.5L284.7 20.9L280.3 18.6L275.8 16.5L271.2 14.7L266.7 13.2L262.1 11.9M355.4 156.1L357.4 151.3L359.1 146.4L360.6 141.4L361.8 136.3L362.7 131.1L363.3 125.9L363.6 120.6L363.7 115.4L363.4 110.1L362.9 104.8L362.1 99.5L361.0 94.3L359.6 89.1L358.0 84.0L356.1 79.0L353.9 74.0L351.4 69.2L348.7 64.5L345.8 59.9L342.6 55.4L339.2 51.1L335.6 47.0L331.7 43.0L327.7 39.3L323.5 35.7L319.1 32.4L314.5 29.2L309.8 26.3L304.9 23.6L299.9 21.2L294.8 19.0L289.6 17.1L284.3 15.4L279.0 14.0L273.6 12.9L268.1 12.0L262.7 11.4M333.5 36.6L329.8 33.2L325.8 30.0L321.7 27.0L317.4 24.2L313.0 21.7L308.4 19.5L303.7 17.4L298.8 15.7L293.8 14.2L288.8 13.0L283.7 12.0L278.4 11.3L273.2 10.9L267.9 10.8L262.6 10.9M196.3 197.5L197.8 198.5L199.4 199.4L201.2 200.4L203.2 201.3L205.3 202.2L207.6 203.0L210.0 203.9L212.5 204.6L215.2 205.4L218.0 206.0L220.9 206.7L223.9 207.3L227.0 207.8L230.2 208.3L233.5 208.7L236.8 209.1L240.2 209.5L243.7 209.7L247.2 210.0L250.7 210.1L254.2 210.2L257.8 210.3L261.4 210.3L264.9 210.2L268.5 210.1L272.0 209.9L275.5 209.7L278.9 209.4L282.3 209.0L285.6 208.6L288.9 208.2L292.0 207.6L295.1 207.1L298.1 206.5L300.9 205.8L303.7 205.1L306.3 204.4L308.8 203.6L311.2 202.8L313.4 201.9L315.5 201.0L317.4 200.1L319.2 199.1L320.8 198.1M164.7 160.3L165.8 161.8L167.1 163.3L168.7 164.8L170.6 166.2L172.7 167.6L175.0 169.0L177.5 170.3L180.3 171.6L183.3 172.9L186.5 174.1L189.9 175.2L193.5 176.3L197.2 177.3L201.2 178.3L205.3 179.2L209.5 180.1L213.9 180.8L218.4 181.5L223.0 182.1L227.7 182.7L232.5 183.1L237.4 183.5L242.3 183.8L247.3 184.1L252.3 184.2L257.3 184.3L262.4 184.3L267.4 184.2L272.4 184.0L277.3 183.7L282.2 183.4L287.1 183.0L291.9 182.5L296.5 181.9L301.1 181.3L305.6 180.6L309.9 179.8L314.1 178.9L318.1 178.0L322.0 177.0L325.7 176.0L329.3 174.9L332.6 173.7L335.7 172.5L338.6 171.2L341.3 169.9L343.8 168.5L346.1 167.2L348.1 165.7L349.8 164.3L351.3 162.8L352.6 161.3L353.6 159.8M153.1 113.1L153.4 114.9L154.0 116.6L154.9 118.3L156.1 119.9L157.6 121.6L159.4 123.2L161.4 124.8L163.7 126.4L166.3 127.9L169.1 129.4L172.2 130.8L175.5 132.2L179.0 133.5L182.7 134.8L186.7 136.0L190.9 137.1L195.2 138.2L199.7 139.2L204.4 140.1L209.2 140.9L214.2 141.7L219.3 142.4L224.5 143.0L229.8 143.5L235.2 143.9L240.6 144.3L246.1 144.5L251.6 144.7L257.2 144.8L262.7 144.7L268.2 144.6L273.8 144.4L279.2 144.2L284.6 143.8L290.0 143.3L295.3 142.8L300.4 142.2L305.5 141.4L310.4 140.6L315.2 139.8L319.8 138.8L324.3 137.8L328.5 136.7L332.6 135.6L336.5 134.3L340.2 133.1L343.7 131.7L346.9 130.3L349.9 128.9L352.6 127.4L355.1 125.8L357.3 124.3L359.2 122.7L360.9 121.0L362.3 119.4L363.4 117.7L364.2 116.0L364.7 114.3L365.0 112.6M163.6 65.8L163.2 67.3L162.9 68.9L163.0 70.4L163.3 72.0L163.9 73.5L164.7 75.1L165.8 76.6L167.1 78.1L168.7 79.5L170.6 81.0L172.7 82.4L175.0 83.8L177.5 85.1L180.3 86.4L183.3 87.7L186.5 88.9L189.9 90.0L193.5 91.1L197.2 92.1L201.2 93.1L205.3 94.0L209.5 94.8L213.9 95.6L218.4 96.3L223.0 96.9L227.7 97.5L232.5 97.9L237.4 98.3L242.3 98.6L247.3 98.9L252.3 99.0L257.3 99.1L262.4 99.1L267.4 99.0L272.4 98.8L277.3 98.5L282.2 98.2L287.1 97.8L291.9 97.3L296.5 96.7L301.1 96.1L305.6 95.4L309.9 94.6L314.1 93.7L318.1 92.8L322.0 91.8L325.7 90.7L329.3 89.6L332.6 88.5L335.7 87.3L338.6 86.0L341.3 84.7L343.8 83.3L346.1 81.9L348.1 80.5L349.8 79.1L351.3 77.6L352.6 76.1L353.6 74.6L354.4 73.0L354.8 71.5L355.1 69.9L355.0 68.4L354.7 66.8L354.1 65.3M195.8 26.9L194.6 27.9L193.5 29.0L192.6 30.0L191.9 31.1L191.4 32.2L191.0 33.3L190.9 34.4L190.9 35.5L191.1 36.6L191.5 37.7L192.1 38.8L192.9 39.9L193.8 40.9L195.0 42.0L196.3 43.0L197.8 44.0L199.4 45.0L201.2 45.9L203.2 46.9L205.3 47.7L207.6 48.6L210.0 49.4L212.5 50.2L215.2 50.9L218.0 51.6L220.9 52.2L223.9 52.8L227.0 53.4L230.2 53.9L233.5 54.3L236.8 54.7L240.2 55.0L243.7 55.3L247.2 55.5L250.7 55.7L254.2 55.8L257.8 55.8L261.4 55.8L264.9 55.7L268.5 55.6L272.0 55.4L275.5 55.2L278.9 54.9L282.3 54.6L285.6 54.2L288.9 53.7L292.0 53.2L295.1 52.6L298.1 52.0L300.9 51.4L303.7 50.7L306.3 49.9L308.8 49.1L311.2 48.3L313.4 47.4L315.5 46.5L317.4 45.6L319.2 44.7L320.8 43.7L322.2 42.7L323.4 41.6L324.5 40.6L325.4 39.5L326.1 38.4L326.6 37.3L327.0 36.2L327.1 35.1L327.1 34.0L326.9 32.9L326.5 31.8L325.9 30.8L325.1 29.7L324.2 28.6L323.0 27.6M283.7 10.9L283.0 10.5L282.3 10.1L281.5 9.8L280.6 9.4L279.7 9.1L278.7 8.7L277.7 8.4L276.6 8.1L275.5 7.9L274.3 7.6L273.1 7.4L271.9 7.1L270.6 6.9L269.3 6.8L267.9 6.6L266.6 6.5L265.2 6.4L263.8 6.3L262.3 6.2L260.9 6.2L259.5 6.1L258.0 6.2L256.6 6.2L255.2 6.2L253.8 6.3L252.4 6.4L251.0 6.5L249.6 6.7L248.3 6.8L247.0 7.0L245.7 7.2L244.5 7.4L243.3 7.7L242.1 7.9L241.0 8.2L239.9 8.5L238.9 8.8L238.0 9.2L237.1 9.5L236.3 9.9L235.5 10.3L234.8 10.6L234.1 11.0L233.6 11.4L233.1 11.9L232.6 12.3L232.3 12.7L232.0 13.2L231.8 13.6L231.6 14.0L231.6 14.5L231.6 14.9L231.7 15.4L231.8 15.8L232.1 16.2L232.4 16.7L232.8 17.1L233.2 17.5L233.7 17.9L234.3 18.3L235.0 18.7L235.7 19.1L236.5 19.5L237.4 19.8L238.3 20.2L239.3 20.5L240.3 20.8L241.4 21.1L242.5 21.4L243.7 21.7L244.9 21.9L246.1 22.1L247.4 22.3L248.7 22.5L250.1 22.6L251.4 22.8L252.8 22.9L254.2 23.0L255.7 23.0L257.1 23.1L258.5 23.1L260.0 23.1L261.4 23.1L262.8 23.0L264.2 22.9L265.6 22.8L267.0 22.7L268.4 22.6L269.7 22.4L271.0 22.2L272.3 22.0L273.5 21.8L274.7 21.6L275.9 21.3L277.0 21.0L278.1 20.7L279.1 20.4L280.0 20.1L280.9 19.7L281.7 19.4L282.5 19.0L283.2 18.6L283.9 18.2L284.4 17.8L284.9 17.4L285.4 17.0L285.7 16.5L286.0 16.1L286.2 15.7L286.4 15.2L286.4 14.8L286.4 14.3L286.3 13.9L286.2 13.4L285.9 13.0L285.6 12.6L285.2 12.1L284.8 11.7L284.3 11.3L283.7 10.9" fill="none" stroke="#a7b5e4" stroke-width=".65" opacity=".38"/><path d="M197.7 188.8h.1M196.9 185.6h.1M201.3 186.8h.1M205.9 188.0h.1M332.0 181.7h.1M335.3 180.2h.1M338.3 178.6h.1M343.1 175.3h.1M345.0 173.5h.1M192.5 181.1h.1M196.8 182.4h.1M201.3 183.6h.1M206.0 184.7h.1M329.2 179.9h.1M332.9 178.4h.1M336.3 176.9h.1M339.4 175.4h.1M342.2 173.8h.1M344.6 172.1h.1M346.7 170.4h.1M348.4 168.6h.1M189.0 176.6h.1M193.1 178.0h.1M197.5 179.2h.1M202.1 180.3h.1M207.0 181.4h.1M334.3 174.7h.1M337.8 173.2h.1M340.9 171.6h.1M343.8 170.0h.1M346.3 168.4h.1M348.4 166.7h.1M350.2 164.9h.1M351.7 163.2h.1M186.2 172.2h.1M190.3 173.5h.1M194.6 174.8h.1M199.1 175.9h.1M203.9 177.0h.1M208.9 178.0h.1M230.4 181.0h.1M332.6 171.9h.1M336.3 170.5h.1M339.8 169.0h.1M342.9 167.4h.1M345.7 165.8h.1M348.2 164.2h.1M350.4 162.5h.1M352.2 160.7h.1M353.7 159.0h.1M184.2 167.7h.1M188.2 169.1h.1M192.4 170.3h.1M196.9 171.5h.1M201.7 172.6h.1M206.6 173.6h.1M228.0 176.7h.1M335.2 167.3h.1M338.8 165.8h.1M342.2 164.3h.1M345.3 162.7h.1M348.0 161.1h.1M350.5 159.5h.1M352.6 157.8h.1M354.4 156.0h.1M355.8 154.2h.1M356.9 152.4h.1M182.8 163.4h.1M186.8 164.7h.1M191.1 166.0h.1M195.6 167.2h.1M200.3 168.3h.1M205.2 169.3h.1M210.3 170.2h.1M226.6 172.4h.1M232.2 173.0h.1M338.3 162.2h.1M341.9 160.7h.1M345.1 159.2h.1M348.0 157.6h.1M350.7 155.9h.1M353.0 154.3h.1M355.0 152.5h.1M356.6 150.8h.1M358.0 149.0h.1M178.5 157.6h.1M182.3 159.0h.1M186.3 160.4h.1M190.6 161.6h.1M195.1 162.8h.1M199.9 163.9h.1M204.8 164.9h.1M209.9 165.9h.1M226.1 168.1h.1M231.8 168.6h.1M342.0 156.6h.1M345.3 155.1h.1M348.4 153.5h.1M351.1 151.9h.1M353.5 150.2h.1M355.6 148.5h.1M358.9 145.0h.1M360.0 143.2h.1M178.6 153.4h.1M182.5 154.8h.1M186.6 156.1h.1M190.9 157.4h.1M195.5 158.5h.1M200.3 159.6h.1M205.3 160.6h.1M210.4 161.5h.1M215.7 162.3h.1M175.8 147.9h.1M179.5 149.3h.1M183.5 150.7h.1M187.7 151.9h.1M192.2 153.2h.1M196.8 154.3h.1M201.7 155.3h.1M206.7 156.3h.1M211.9 157.2h.1M217.3 157.9h.1M173.8 142.5h.1M177.4 143.9h.1M181.3 145.3h.1M185.4 146.6h.1M189.7 147.8h.1M194.3 149.0h.1M199.1 150.1h.1M204.0 151.1h.1M209.2 152.0h.1M214.5 152.8h.1M330.3 147.3h.1M334.6 146.0h.1M172.5 137.2h.1M176.1 138.6h.1M179.9 140.0h.1M183.9 141.4h.1M188.2 142.6h.1M192.7 143.8h.1M197.4 144.9h.1M202.3 145.9h.1M207.4 146.9h.1M212.7 147.7h.1M218.1 148.5h.1M328.9 142.9h.1M337.3 140.3h.1M172.0 132.0h.1M175.5 133.5h.1M179.3 134.9h.1M183.3 136.2h.1M187.6 137.5h.1M192.0 138.7h.1M196.7 139.8h.1M201.6 140.9h.1M206.7 141.8h.1M211.9 142.7h.1M217.3 143.4h.1M323.7 139.3h.1M336.8 135.6h.1M340.7 134.2h.1M344.3 132.7h.1M168.9 125.5h.1M172.2 127.0h.1M175.7 128.5h.1M179.5 129.9h.1M183.5 131.3h.1M187.8 132.5h.1M192.2 133.7h.1M196.9 134.8h.1M201.8 135.9h.1M206.9 136.8h.1M212.1 137.7h.1M217.5 138.4h.1M223.0 139.1h.1M319.1 135.3h.1M337.0 130.5h.1M340.9 129.1h.1M344.5 127.6h.1M164.0 117.5h.1M166.7 119.2h.1M169.7 120.7h.1M173.0 122.3h.1M176.6 123.7h.1M180.4 125.1h.1M184.5 126.4h.1M188.8 127.7h.1M193.4 128.9h.1M198.1 130.0h.1M203.0 131.0h.1M208.1 131.9h.1M213.4 132.7h.1M218.8 133.5h.1M224.3 134.1h.1M341.6 123.6h.1M157.1 106.1h.1M158.7 107.9h.1M160.6 109.6h.1M162.8 111.3h.1M165.3 113.0h.1M168.1 114.6h.1M171.3 116.2h.1M174.6 117.7h.1M178.3 119.1h.1M182.2 120.5h.1M186.4 121.8h.1M190.8 123.0h.1M195.4 124.1h.1M200.2 125.2h.1M205.2 126.2h.1M210.3 127.1h.1M215.7 127.9h.1M221.1 128.6h.1M226.7 129.2h.1M322.2 124.2h.1M157.1 100.1h.1M158.5 101.9h.1M160.3 103.6h.1M162.3 105.3h.1M164.7 107.0h.1M167.3 108.7h.1M170.3 110.2h.1M173.5 111.8h.1M177.0 113.2h.1M180.8 114.6h.1M184.9 116.0h.1M189.1 117.2h.1M193.6 118.4h.1M198.3 119.5h.1M203.3 120.6h.1M208.3 121.5h.1M213.6 122.3h.1M219.0 123.1h.1M224.5 123.7h.1M230.2 124.3h.1M282.8 124.7h.1M320.3 119.4h.1M325.0 118.3h.1M157.7 94.3h.1M158.9 96.1h.1M160.5 97.8h.1M162.4 99.6h.1M164.6 101.3h.1M167.2 102.9h.1M170.0 104.5h.1M173.1 106.1h.1M176.5 107.6h.1M180.2 109.0h.1M184.2 110.4h.1M188.4 111.7h.1M192.8 112.9h.1M197.4 114.0h.1M202.3 115.1h.1M207.3 116.0h.1M212.5 116.9h.1M217.9 117.7h.1M223.4 118.4h.1M281.6 119.5h.1M287.4 119.1h.1M319.2 114.3h.1M323.9 113.2h.1M328.4 112.0h.1M158.7 88.8h.1M159.8 90.6h.1M161.3 92.3h.1M163.1 94.1h.1M165.2 95.8h.1M167.6 97.4h.1M170.4 99.1h.1M173.5 100.6h.1M176.8 102.1h.1M180.4 103.6h.1M184.3 105.0h.1M188.5 106.3h.1M192.8 107.5h.1M197.4 108.6h.1M202.3 109.7h.1M207.3 110.7h.1M212.5 111.6h.1M223.3 113.0h.1M228.9 113.6h.1M234.6 114.1h.1M275.7 114.6h.1M281.5 114.3h.1M287.2 113.8h.1M314.1 110.0h.1M319.0 109.0h.1M323.6 107.9h.1M328.1 106.7h.1M161.1 85.3h.1M162.5 87.1h.1M164.2 88.8h.1M166.3 90.5h.1M168.7 92.2h.1M171.4 93.8h.1M174.4 95.4h.1M177.8 96.9h.1M181.4 98.4h.1M185.2 99.8h.1M189.4 101.1h.1M193.7 102.3h.1M198.3 103.5h.1M203.1 104.5h.1M208.2 105.5h.1M213.3 106.4h.1M224.2 107.8h.1M229.8 108.4h.1M235.5 108.9h.1M241.3 109.3h.1M276.6 109.3h.1M282.4 108.9h.1M288.1 108.4h.1M293.7 107.9h.1M309.8 105.5h.1M314.8 104.5h.1M319.6 103.5h.1M324.2 102.3h.1M162.8 80.3h.1M164.2 82.1h.1M165.9 83.9h.1M168.0 85.6h.1M170.3 87.2h.1M173.1 88.9h.1M176.1 90.4h.1M179.4 92.0h.1M183.0 93.4h.1M186.9 94.8h.1M191.1 96.1h.1M195.5 97.3h.1M200.1 98.4h.1M204.9 99.5h.1M210.0 100.5h.1M220.6 102.1h.1M226.1 102.8h.1M231.7 103.3h.1M237.4 103.8h.1M243.2 104.1h.1M272.7 104.2h.1M278.6 103.9h.1M284.3 103.5h.1M290.0 103.0h.1M295.6 102.3h.1M301.0 101.6h.1M306.3 100.8h.1M311.4 99.8h.1M316.3 98.8h.1M321.0 97.7h.1M325.5 96.5h.1M329.7 95.2h.1M333.7 93.9h.1M166.3 77.4h.1M168.0 79.2h.1M170.1 80.9h.1M172.5 82.5h.1M175.3 84.2h.1M178.3 85.7h.1M181.7 87.2h.1M185.4 88.7h.1M189.3 90.0h.1M193.5 91.3h.1M198.0 92.5h.1M202.7 93.6h.1M207.6 94.7h.1M218.0 96.4h.1M223.4 97.2h.1M229.0 97.8h.1M234.6 98.3h.1M240.4 98.7h.1M246.2 99.0h.1M264.0 99.2h.1M269.9 99.1h.1M275.7 98.8h.1M281.5 98.4h.1M287.2 98.0h.1M292.8 97.4h.1M298.3 96.7h.1M303.6 95.9h.1M308.8 95.0h.1M313.7 94.0h.1M318.5 92.9h.1M323.0 91.7h.1M327.3 90.5h.1M331.4 89.1h.1M335.1 87.7h.1M168.8 73.0h.1M170.6 74.8h.1M172.8 76.5h.1M175.3 78.1h.1M178.1 79.7h.1M181.3 81.3h.1M184.7 82.8h.1M188.5 84.2h.1M192.5 85.5h.1M196.8 86.8h.1M201.4 87.9h.1M206.2 89.0h.1M216.3 90.9h.1M221.7 91.7h.1M227.2 92.3h.1M232.8 92.9h.1M238.6 93.4h.1M244.4 93.7h.1M250.2 93.9h.1M256.2 94.0h.1M262.1 94.0h.1M268.0 93.9h.1M273.9 93.7h.1M279.7 93.3h.1M285.4 92.9h.1M291.0 92.3h.1M296.5 91.6h.1M301.9 90.8h.1M307.0 90.0h.1M312.0 89.0h.1M316.8 87.9h.1M321.3 86.7h.1M325.6 85.5h.1M329.7 84.1h.1M333.4 82.7h.1M336.9 81.2h.1M171.8 68.9h.1M173.7 70.7h.1M175.9 72.4h.1M178.6 74.0h.1M181.5 75.6h.1M184.8 77.1h.1M188.4 78.5h.1M192.3 79.9h.1M196.5 81.2h.1M200.9 82.4h.1M205.6 83.5h.1M215.6 85.5h.1M220.9 86.3h.1M226.4 87.0h.1M232.0 87.6h.1M237.7 88.1h.1M243.5 88.5h.1M249.4 88.7h.1M255.3 88.9h.1M261.2 88.9h.1M267.1 88.8h.1M273.0 88.5h.1M278.8 88.2h.1M284.5 87.8h.1M290.1 87.2h.1M295.6 86.5h.1M301.0 85.7h.1M306.1 84.8h.1M311.1 83.8h.1M315.9 82.7h.1M320.4 81.5h.1M324.6 80.3h.1M328.6 78.9h.1M332.3 77.5h.1M335.6 76.0h.1M175.2 65.1h.1M177.2 66.9h.1M179.7 68.5h.1M182.5 70.1h.1M185.6 71.7h.1M189.1 73.2h.1M215.8 80.3h.1M221.1 81.1h.1M226.5 81.9h.1M232.1 82.5h.1M237.8 83.0h.1M243.6 83.3h.1M249.4 83.6h.1M255.3 83.7h.1M261.2 83.8h.1M267.2 83.6h.1M273.0 83.4h.1M278.8 83.1h.1M284.6 82.6h.1M290.2 82.0h.1M295.6 81.3h.1M300.9 80.5h.1M306.0 79.6h.1M311.0 78.5h.1M315.6 77.4h.1M320.0 76.2h.1M324.2 74.9h.1M328.0 73.5h.1M331.6 72.0h.1M342.4 65.6h.1M184.0 65.0h.1M187.0 66.5h.1M211.8 74.3h.1M216.8 75.3h.1M222.1 76.1h.1M227.5 76.9h.1M233.1 77.5h.1M238.8 78.0h.1M244.6 78.3h.1M250.4 78.6h.1M256.3 78.7h.1M262.2 78.7h.1M268.1 78.6h.1M274.0 78.3h.1M279.8 77.9h.1M285.5 77.4h.1M291.0 76.8h.1M296.4 76.0h.1M301.7 75.2h.1M306.7 74.2h.1M311.5 73.1h.1M316.0 72.0h.1M320.3 70.7h.1M324.3 69.3h.1M327.9 67.9h.1M334.2 64.8h.1M336.9 63.2h.1M341.0 59.8h.1M181.4 56.8h.1M183.6 58.5h.1M204.2 67.3h.1M213.6 69.5h.1M218.6 70.5h.1M223.9 71.3h.1M229.3 72.0h.1M234.9 72.6h.1M240.6 73.1h.1M246.4 73.5h.1M252.3 73.7h.1M258.2 73.8h.1M264.1 73.7h.1M270.0 73.5h.1M275.9 73.2h.1M281.6 72.8h.1M287.2 72.2h.1M292.7 71.5h.1M298.0 70.7h.1M303.1 69.8h.1M308.0 68.7h.1M312.6 67.6h.1M317.0 66.4h.1M321.0 65.0h.1M324.7 63.6h.1M328.1 62.1h.1M331.1 60.5h.1M333.8 58.9h.1M339.4 53.7h.1M184.2 52.2h.1M186.2 53.9h.1M188.7 55.5h.1M198.5 60.1h.1M206.7 62.7h.1M211.3 63.9h.1M216.1 65.0h.1M221.2 65.9h.1M226.5 66.7h.1M231.9 67.4h.1M237.6 68.0h.1M243.3 68.4h.1M249.2 68.7h.1M255.1 68.9h.1M261.0 68.9h.1M266.9 68.8h.1M272.8 68.5h.1M278.5 68.1h.1M284.2 67.6h.1M289.7 67.0h.1M295.1 66.2h.1M300.3 65.3h.1M305.2 64.3h.1M309.8 63.1h.1M314.2 61.9h.1M318.3 60.6h.1M322.0 59.2h.1M325.4 57.7h.1M328.4 56.1h.1M331.0 54.4h.1M333.2 52.7h.1M335.0 51.0h.1M336.3 49.2h.1M191.8 51.3h.1M194.6 52.9h.1M197.9 54.4h.1M201.5 55.9h.1M205.5 57.2h.1M209.8 58.5h.1M214.4 59.6h.1M219.3 60.6h.1M224.5 61.5h.1M229.8 62.3h.1M235.4 62.9h.1M241.1 63.5h.1M246.9 63.8h.1M252.7 64.0h.1M258.7 64.1h.1M264.6 64.1h.1M270.5 63.9h.1M276.3 63.5h.1M282.0 63.0h.1M287.5 62.4h.1M292.9 61.6h.1M298.1 60.7h.1M303.0 59.7h.1M307.7 58.6h.1M312.0 57.4h.1M316.0 56.0h.1M319.7 54.6h.1M323.0 53.1h.1M325.9 51.5h.1M328.4 49.8h.1M330.5 48.1h.1M195.3 47.3h.1M198.1 48.9h.1M201.4 50.5h.1M205.1 51.9h.1M209.2 53.2h.1M213.6 54.4h.1M218.3 55.5h.1M223.3 56.5h.1M228.5 57.4h.1M234.0 58.1h.1M239.6 58.7h.1M245.4 59.1h.1M251.2 59.3h.1M257.1 59.5h.1M263.0 59.4h.1M268.9 59.3h.1M274.8 58.9h.1M280.5 58.5h.1M286.0 57.8h.1M291.4 57.1h.1M296.6 56.2h.1M301.5 55.2h.1M306.1 54.0h.1M310.4 52.7h.1M314.3 51.4h.1M317.8 49.9h.1M321.0 48.4h.1M323.7 46.7h.1M326.0 45.0h.1M327.8 43.3h.1M202.1 45.3h.1M205.5 46.8h.1M209.3 48.2h.1M213.5 49.5h.1M218.0 50.7h.1M222.8 51.7h.1M228.0 52.6h.1M233.3 53.4h.1M238.9 54.0h.1M244.6 54.5h.1M250.4 54.8h.1M256.3 55.0h.1M262.3 54.9h.1M268.2 54.8h.1M274.0 54.4h.1M279.7 54.0h.1M285.2 53.3h.1M290.6 52.5h.1M295.7 51.6h.1M300.5 50.6h.1M305.0 49.4h.1M309.1 48.1h.1M312.9 46.6h.1M316.2 45.1h.1M319.1 43.5h.1M321.6 41.9h.1M323.5 40.1h.1M325.0 38.4h.1M325.9 36.6h.1M200.9 38.7h.1M206.5 41.9h.1M210.0 43.4h.1M214.0 44.8h.1M218.3 46.0h.1M223.0 47.1h.1M228.1 48.1h.1M233.3 48.9h.1M238.9 49.6h.1M244.6 50.1h.1M250.4 50.4h.1M256.3 50.6h.1M262.2 50.6h.1M268.1 50.4h.1M273.9 50.0h.1M279.6 49.5h.1M285.1 48.9h.1M290.3 48.0h.1M295.3 47.0h.1M300.0 45.9h.1M304.3 44.7h.1M308.2 43.3h.1M311.7 41.8h.1M314.8 40.3h.1M317.3 38.6h.1M319.3 36.9h.1M320.8 35.1h.1M321.8 33.3h.1M205.4 35.7h.1M215.1 40.3h.1M219.3 41.6h.1M223.9 42.8h.1M228.8 43.8h.1M234.0 44.7h.1M239.5 45.3h.1M245.1 45.9h.1M251.0 46.2h.1M256.9 46.4h.1M262.8 46.3h.1M268.7 46.1h.1M274.4 45.7h.1M280.1 45.2h.1M285.5 44.4h.1M290.6 43.5h.1M295.4 42.5h.1M299.9 41.3h.1M303.9 39.9h.1M307.5 38.5h.1M310.6 36.9h.1M313.2 35.3h.1M315.3 33.6h.1M316.7 31.8h.1M317.6 30.0h.1M317.9 28.2h.1M317.6 26.3h.1M216.8 36.1h.1M220.8 37.5h.1M225.2 38.7h.1M230.0 39.7h.1M235.2 40.6h.1M240.7 41.3h.1M246.3 41.9h.1M252.2 42.2h.1M258.1 42.3h.1M264.0 42.2h.1M269.8 42.0h.1M275.6 41.5h.1M281.1 40.9h.1M286.4 40.0h.1M291.3 39.0h.1M295.9 37.9h.1M300.0 36.6h.1M303.6 35.1h.1M306.8 33.6h.1M309.3 31.9h.1M311.3 30.2h.1M312.6 28.4h.1M313.3 26.6h.1M313.4 24.8h.1M312.8 22.9h.1M219.0 32.2h.1M222.8 33.6h.1M227.1 34.9h.1M231.8 35.9h.1M237.0 36.8h.1M242.4 37.6h.1M248.1 38.1h.1M253.9 38.4h.1M259.9 38.4h.1M265.8 38.3h.1M271.6 37.9h.1M277.2 37.4h.1M282.6 36.6h.1M287.6 35.6h.1M292.2 34.5h.1M296.4 33.2h.1M300.0 31.8h.1M303.1 30.2h.1M305.5 28.5h.1M307.3 26.8h.1M308.4 25.0h.1M308.8 23.2h.1M308.5 21.4h.1M307.6 19.6h.1M225.1 30.0h.1M229.3 31.3h.1M234.0 32.4h.1M244.7 34.0h.1M250.4 34.5h.1M256.2 34.7h.1M262.2 34.7h.1M268.0 34.4h.1M273.7 34.0h.1M279.2 33.3h.1M284.3 32.3h.1M289.0 31.2h.1M293.1 29.9h.1M296.7 28.5h.1M299.6 26.9h.1M301.8 25.2h.1M303.3 23.4h.1M304.1 21.6h.1M304.0 19.8h.1M303.2 17.9h.1M232.0 28.0h.1M247.4 30.7h.1M253.1 31.1h.1M259.0 31.2h.1M264.9 31.1h.1M270.7 30.7h.1M276.2 30.0h.1M281.4 29.1h.1M286.0 28.0h.1M290.1 26.7h.1M293.5 25.2h.1M296.2 23.6h.1M298.1 21.8h.1M299.1 20.0h.1M299.3 18.2h.1M262.2 27.9h.1M268.1 27.5h.1M273.6 26.9h.1M278.8 26.0h.1M283.4 24.9h.1M287.3 23.5h.1M290.5 22.0h.1M292.7 20.3h.1M294.0 18.5h.1M271.4 24.0h.1M276.5 23.1h.1M281.0 21.9h.1" fill="none" stroke="#bcc6e8" stroke-width="2.3" stroke-linecap="round" opacity=".87"/>
+<g fill="none" stroke="#a6e6da" stroke-width="1.3"><path d="M203 62Q255 22 323 136M203 62Q257 62 266 129M266 129Q290 100 323 136"/></g>
+<g fill="#b3f6e8" stroke="#314b5a" stroke-width="1.2"><circle cx="203" cy="62" r="3.8"/><circle cx="266" cy="129" r="3.2"/><circle cx="323" cy="136" r="3.8"/></g></g>
+<g fill="none" stroke="#a5aed0" opacity=".7"><path d="M150 48h-7v7M363 161h9v-8M231 219v-5"/><circle cx="323" cy="136" r="8"/></g>
+</svg></section>
+<div class="workspace" id="workspace">
+<form class="panel" id="form" aria-labelledby="form-title">
+<div class="panel-head"><span class="heading-icon"><svg class="icon " aria-hidden="true"><use href="#i-audit"></use></svg></span><h2 id="form-title">新建诊断</h2></div>
+<fieldset id="inputs" aria-label="诊断参数">
+<div class="row-fields">
+<label class="field" for="url"><span class="field-title">官网网址</span><span class="input-wrap"><svg class="icon " aria-hidden="true"><use href="#i-web"></use></svg><input class="text-input" id="url" inputmode="url" placeholder="https://www.example.com" required maxlength="4096" autocomplete="off" spellcheck="false" autocapitalize="none"></span></label>
+<label class="field" for="market"><span class="field-title">市场或语言 <span class="optional">选填</span></span><input class="text-input" id="market" placeholder="如 Australia / en-AU" maxlength="150"></label>
+</div>
+<div class="disclosures">
+<details><summary><svg class="icon " aria-hidden="true"><use href="#i-sliders"></use></svg>页面采集设置<span class="summary-note" id="capture-summary">浏览器渲染已开启</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"></use></svg></summary>
+<div class="details-body"><label class="choice"><input id="render" type="checkbox" checked>对照浏览器渲染后的页面</label><label class="choice"><input id="shots" type="checkbox">将实际页面截图嵌入报告</label></div></details>
+<details id="evidence-options"><summary><svg class="icon " aria-hidden="true"><use href="#i-quote"></use></svg>AI 回答与引用<span class="summary-note" id="sample-summary">可选</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"></use></svg></summary>
+<div class="details-body"><label class="field" for="csv"><span class="field-title">导入回答记录 <span class="optional">UTF-8 CSV，最大 1 MB</span></span><input class="file-input" id="csv" type="file" accept=".csv,text/csv" aria-describedby="csv-columns"></label><p class="hint csv-hint" id="csv-columns">CSV 表头：<code>target_url, platform, market, language, question, observed_at, answer, citation_url</code></p>
+<label class="choice"><input id="api" type="checkbox">调用 OpenAI 搜索 API 采集一条回答</label>
+<p class="hint api-hint">使用本机的 <code>OPENAI_API_KEY</code>，费用计入对应 API 账户。</p>
+<label class="field" for="question"><span class="field-title">平台待测问题</span><input class="text-input" id="question" maxlength="2000" placeholder="目标用户在该市场会问什么？"></label>
+</div></details></div></fieldset>
+<p id="form-error" class="problem" role="alert" hidden></p>
+<div class="actions"><button class="primary" type="submit" id="go"><span id="go-text">开始诊断</span><svg class="icon " aria-hidden="true"><use href="#i-arrow"></use></svg></button></div>
+</form>
+<section class="panel" id="results" aria-labelledby="results-title">
+<div class="panel-head results-head"><span class="heading-icon"><svg class="icon " aria-hidden="true"><use href="#i-report"></use></svg></span><h2 id="results-title" tabindex="-1">诊断结果</h2></div>
+<div class="state" id="state" data-phase="idle" role="status" aria-live="polite" aria-atomic="true"><svg class="icon state-icon" aria-hidden="true"><use id="state-glyph" href="#i-clock"></use></svg><span id="busy" hidden></span><div><div id="phase">等待开始诊断</div><p id="detail"></p></div></div>
+<button class="secondary" type="button" id="cancel" hidden>取消诊断</button>
+<button type="button" class="secondary" id="retry" hidden>重新连接</button>
+<h3 class="output-heading" id="file-title">本次将生成</h3>
+<div id="files"></div>
+</section></div></main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const svgNamespace = "http://www.w3.org/2000/svg";
+const plannedFiles = [
+  {label: "中文诊断报告", format: "DOCX"},
+  {label: "英文诊断报告", format: "DOCX"},
+  {label: "全站核查清单", format: "CSV"}
+];
+let pollTimer = 0;
+let pollVersion = 0;
+let closed = false;
+let cancelling = false;
+let fileKey = null;
+
+function svgIcon(name, css = "") {
+  const svg = document.createElementNS(svgNamespace, "svg");
+  svg.setAttribute("class", "icon " + css);
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(svgNamespace, "use");
+  use.setAttribute("href", "#i-" + name);
+  svg.append(use);
+  return svg;
+}
+
+function showFiles(files) {
+  const key = JSON.stringify(files);
+  if (fileKey === key) return;
+  fileKey = key;
+  const ready = Array.isArray(files);
+  const rows = ready ? files.map((name, index) => {
+    const kind = name.toLowerCase().endsWith(".csv") ? 2 : /[\u3400-\u9fff]/.test(name) ? 0 : 1;
+    return {...plannedFiles[kind], name, index};
+  }) : plannedFiles;
+  byId("file-title").hidden = !rows.length;
+  byId("file-title").textContent = ready ? "下载文件" : "本次将生成";
+  byId("files").replaceChildren(...rows.map(file => {
+    const row = document.createElement(ready ? "a" : "div");
+    row.className = ready ? "output-row download" : "output-row";
+    if (ready) {
+      row.href = "download/" + file.index;
+      row.title = file.name;
+      row.setAttribute("aria-label", "下载" + file.label);
+    }
+    const glyph = document.createElement("span");
+    glyph.className = "file-symbol" + (file.format === "CSV" ? " sheet" : "");
+    glyph.append(svgIcon(file.format === "CSV" ? "grid" : "report"));
+    const label = document.createElement("span");
+    label.className = "file-label";
+    label.textContent = file.label;
+    const extension = document.createElement("span");
+    extension.className = "extension";
+    extension.textContent = file.format;
+    row.append(glyph, label, extension);
+    if (ready) row.append(svgIcon("download", "download-icon"));
+    return row;
+  }));
+}
+
+function showState(phase, message, detail = "") {
+  const busy = phase === "running";
+  byId("state").dataset.phase = phase;
+  byId("state-glyph").setAttribute("href", phase === "done" ? "#i-check" :
+    phase === "error" || phase === "offline" ? "#i-alert" : "#i-clock");
+  if (byId("phase").textContent !== message) byId("phase").textContent = message;
+  if (byId("detail").textContent !== detail) byId("detail").textContent = detail;
+  byId("busy").hidden = !busy;
+  byId("quit").disabled = busy || phase === "offline" || closed;
+  byId("go").disabled = busy || phase === "offline" || closed;
+  byId("go-text").textContent = busy ? "诊断进行中" : "开始诊断";
+  byId("inputs").disabled = busy || closed;
+  byId("cancel").hidden = !busy;
+  byId("cancel").disabled = cancelling;
+  byId("retry").hidden = phase !== "offline";
+}
+
+function showError(message = "") {
+  byId("form-error").textContent = message;
+  byId("form-error").hidden = !message;
+}
+
+async function post(action, data = {}) {
+  const response = await fetch(action, {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "X-Local-Audit": "1"},
+    body: JSON.stringify(data)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "请求失败，请重试。");
+}
+
+function stopPolling() {
+  ++pollVersion;
+  clearTimeout(pollTimer);
+}
+
+async function refresh() {
+  if (closed) return;
+  stopPolling();
+  const version = pollVersion;
+  try {
+    const response = await fetch("status", {cache: "no-store"});
+    if (!response.ok) throw new Error();
+    const state = await response.json();
+    if (version !== pollVersion || closed) return;
+    const busy = state.phase === "running";
+    if (!busy) cancelling = false;
+    const phase = state.phase === "error" && state.message === "已取消" ? "cancelled" : state.phase;
+    const message = busy && cancelling ? "正在取消诊断…" : state.message || "等待开始诊断";
+    showState(phase, message, state.url || "");
+    showFiles(state.phase === "done" ? state.files || [] : null);
+    pollTimer = setTimeout(refresh, busy ? 1200 : 60000);
+  } catch {
+    if (version !== pollVersion || closed) return;
+    showState("offline", "与本机工作台的连接已断开", "请重新连接，或重新打开诊断程序。");
+  }
+}
+
+byId("form").addEventListener("submit", async event => {
+  event.preventDefault();
+  showError();
+  const file = byId("csv").files[0];
+  if (file && file.size > 1048576) {
+    byId("evidence-options").open = true;
+    showError("回答 CSV 超过 1 MB，请选择更小的文件。");
+    byId("csv").focus();
+    return;
+  }
+  if (byId("api").checked && !byId("question").value.trim()) {
+    byId("evidence-options").open = true;
+    showError("启用 OpenAI 搜索 API 时，请填写平台待测问题。");
+    byId("question").focus();
+    return;
+  }
+  stopPolling();
+  byId("go").disabled = true;
+  byId("quit").disabled = true;
+  byId("go-text").textContent = "正在启动…";
+  try {
+    await post("start", {
+      url: byId("url").value, market: byId("market").value,
+      render: byId("render").checked, screenshots: byId("shots").checked,
+      api: byId("api").checked, question: byId("question").value,
+      csv: file ? await file.text() : ""
+    });
+    cancelling = false;
+    showState("running", "正在启动诊断…");
+    if (window.matchMedia("(max-width:700px)").matches) byId("results-title").focus();
+    showFiles(null);
+  } catch (error) {
+    showError(error.message);
+  }
+  await refresh();
+});
+
+byId("cancel").addEventListener("click", async () => {
+  byId("cancel").disabled = true;
+  try {
+    await post("cancel");
+    cancelling = true;
+    await refresh();
+  } catch (error) {
+    showError(error.message);
+    byId("cancel").disabled = false;
+  }
+});
+
+byId("quit").addEventListener("click", async () => {
+  byId("quit").disabled = true;
+  try {
+    await post("quit");
+    closed = true;
+    stopPolling();
+    byId("form").hidden = true;
+    byId("quit").hidden = true;
+    document.querySelector(".topnav").hidden = true;
+    document.querySelector(".skip").hidden = true;
+    byId("workspace").classList.add("closed");
+    showState("closed", "工作台已关闭", "可以关闭此页面。");
+    showFiles([]);
+  } catch (error) {
+    showError(error.message);
+    await refresh();
+  }
+});
+
+function summarizeOptions() {
+  byId("capture-summary").textContent = byId("shots").checked ? "浏览器渲染及截图" :
+    byId("render").checked ? "浏览器渲染已开启" : "读取页面源码";
+  const choices = [];
+  if (byId("csv").files.length) choices.push("CSV");
+  if (byId("api").checked) choices.push("OpenAI API");
+  byId("sample-summary").textContent = choices.length ? choices.join(" / ") : "可选";
+}
+byId("shots").addEventListener("change", () => {
+  if (byId("shots").checked) byId("render").checked = true;
+  summarizeOptions();
+});
+byId("render").addEventListener("change", () => {
+  if (!byId("render").checked) byId("shots").checked = false;
+  summarizeOptions();
+});
+byId("csv").addEventListener("change", summarizeOptions);
+byId("api").addEventListener("change", summarizeOptions);
+byId("retry").addEventListener("click", refresh);
+showFiles(null);
+refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+reports/
+Reports/
+Global Site Audits/
+.geo-*/
+*.docx
+*.csv
+*.json.gz
+*.png
+!/workbench.png
+*.log
+*.zip
+*.exe
+build/
+dist/
